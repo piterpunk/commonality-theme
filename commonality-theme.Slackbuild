@@ -1,0 +1,109 @@
+#!/bin/sh
+
+# Slackware build script for Commonality Theme
+
+# Written by Piter PUNK <piterpunk@slackware.com>
+
+PRGNAM=commonality-theme
+VERSION=${VERSION:-20261130}
+COMMIT=${COMMIT:-f9c942ce7b}
+ARCH=${ARCH:-noarch}
+BUILD=${BUILD:-11pk}
+
+CWD=$(pwd)
+TMP=${TMP:-/tmp}
+PKG=$TMP/package-${PRGNAM}
+OUTPUT=${OUTPUT:-/tmp}
+
+rm -rf $PKG
+mkdir -p $TMP $PKG $OUTPUT
+
+SRC=${CWD}/Commonality
+# Clone the repository if it is not here
+if ! [ -d ${SRC} ]; then
+	git clone https://codeberg.org/Phobian347/Commonality.git
+	git -C ${SRC} checkout ${COMMIT}
+fi
+
+# Create structure
+cd $PKG
+mkdir -p usr/share/{Kvantum,color-schemes,icons,plasma}
+mkdir -p usr/share/plasma/{desktoptheme,look-and-feel,sddm,themes,wallpapers}
+mkdir -p usr/share/aurorae/themes
+
+if [ "${VANILLA}" = "" ]; then
+	# Update custom icons
+	ICONS_DEST=${CWD}/Commonality/icons/commonality
+	for SIZE in 16x16 22x22 48x48 64x64; do
+		find ${CWD}/Commonality/icons/commonality/${SIZE} \
+			\( 	-name 'system-log-out.png' -o -name 'system-suspend.png' -o \
+				-name 'system-shutdown.png' -o -name 'system-reboot.png' -o \
+				-name 'system-lock-screen.png' -o \
+				-name 'system-switch-user.png' -o \
+				-name 'system-suspend-hibernate.png' \
+			\) \
+			-type f \
+			-exec rm {} \;
+		for ICON in system-log-out system-suspend system-shutdown \
+			    system-reboot system-lock-screen system-switch-user \
+			    system-suspend-hibernate ; do
+			cp 	${CWD}/${ICON}.svg \
+				${ICONS_DEST}/${SIZE}/actions/${ICON}.svg 
+		done
+	done
+	cp ${CWD}/preferences-system.png ${ICONS_DEST}/48x48/apps/preferences-system.png
+	cp ${CWD}/go-previous.png ${ICONS_DEST}/48x48/actions/go-previous.png
+
+	# Update bar to be more CDE-esque
+	cp ${CWD}/sol-decoration.svg ${CWD}/Commonality/SOL/themes/commonalitysol/decoration.svg
+	cp ${CWD}/decoration.svg ${CWD}/Commonality/themes/commonality/decoration.svg
+	cp ${CWD}/sol-minimize.svg ${CWD}/Commonality/SOL/themes/commonalitysol/minimize.svg
+	cp ${CWD}/minimize.svg ${CWD}/Commonality/themes/commonality/minimize.svg
+	cp ${CWD}/sol-maximize.svg ${CWD}/Commonality/SOL/themes/commonalitysol/maximize.svg
+	cp ${CWD}/maximize.svg ${CWD}/Commonality/themes/commonality/maximize.svg
+	cp ${CWD}/sol-restore.svg ${CWD}/Commonality/SOL/themes/commonalitysol/restore.svg
+	cp ${CWD}/restore.svg ${CWD}/Commonality/themes/commonality/restore.svg
+	cp ${CWD}/sol-alldesktops.svg ${CWD}/Commonality/SOL/themes/commonalitysol/alldesktops.svg
+	cp ${CWD}/alldesktops.svg ${CWD}/Commonality/themes/commonality/alldesktops.svg
+fi
+
+# Copy Commonality data
+cp -r ${SRC}/Kvantum/Commonality ${PKG}/usr/share/Kvantum/
+cp -r ${SRC}/themes/commonality ${PKG}/usr/share/aurorae/themes/
+cp -r ${SRC}/Commonality.colors ${PKG}/usr/share/color-schemes/
+cp -r ${SRC}/icons/commonality ${PKG}/usr/share/icons/
+cp -r ${SRC}/desktoptheme/Commonality ${PKG}/usr/share/plasma/desktoptheme/
+cp -r ${SRC}/desktoptheme/commonality ${PKG}/usr/share/plasma/desktoptheme/
+cp -r ${SRC}/look-and-feel/Commonality ${PKG}/usr/share/plasma/look-and-feel/
+cp -r ${SRC}/look-and-feel/org.magpie.comm.desktop ${PKG}/usr/share/plasma/look-and-feel/
+cp -r ${SRC}/sddm/themes/Commonality ${PKG}/usr/share/plasma/sddm/themes/
+cp -r ${SRC}/themes/commonality ${PKG}/usr/share/plasma/themes/
+cp -r ${SRC}/wallpapers/Commonality ${PKG}/usr/share/plasma/wallpapers/
+
+# Copy Commonality Sol data
+SRC=${CWD}/Commonality/SOL
+cp -r ${SRC}/Kvantum/CommonalitySol ${PKG}/usr/share/Kvantum/
+cp -r ${SRC}/themes/commonalitysol ${PKG}/usr/share/aurorae/themes/
+cp -r ${SRC}/CommonalitySol.colors ${PKG}/usr/share/color-schemes/
+cp -r ${SRC}/icons/CommSol ${PKG}/usr/share/icons/
+cp -r ${SRC}/desktoptheme/CommonalitySol ${PKG}/usr/share/plasma/desktoptheme/
+cp -r ${SRC}/desktoptheme/commonalitysol ${PKG}/usr/share/plasma/desktoptheme/
+cp -r ${SRC}/look-and-feel/CommonalitySol ${PKG}/usr/share/plasma/look-and-feel/
+cp -r ${SRC}/look-and-feel/org.magpie.commsol.desktop ${PKG}/usr/share/plasma/look-and-feel/
+cp -r ${SRC}/sddm/themes/CommonalitySol ${PKG}/usr/share/plasma/sddm/themes/
+cp -r ${SRC}/themes/commonalitysol ${PKG}/usr/share/plasma/themes/
+cp -r ${SRC}/wallpapers/CommonalitySol ${PKG}/usr/share/plasma/wallpapers/
+
+# Installation scripts
+mkdir -p $PKG/install
+cat $CWD/slack-desc > $PKG/install/slack-desc
+
+cd $PKG
+chown -R root:root .
+find . \
+ \( -perm 777 -o -perm 775 -o -perm 711 -o -perm 555 -o -perm 511 \) \
+ -exec chmod 755 {} \; -o \
+ \( -perm 666 -o -perm 664 -o -perm 600 -o -perm 444 -o -perm 440 -o -perm 400 \) \
+ -exec chmod 644 {} \;
+
+/sbin/makepkg -l y -c n ${OUTPUT}/${PRGNAM}-${VERSION}-${ARCH}-${BUILD}.txz
