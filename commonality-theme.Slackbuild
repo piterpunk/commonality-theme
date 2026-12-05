@@ -8,7 +8,7 @@ PRGNAM=commonality-theme
 VERSION=${VERSION:-20261130}
 COMMIT=${COMMIT:-f9c942ce7b}
 ARCH=${ARCH:-noarch}
-BUILD=${BUILD:-11pk}
+BUILD=${BUILD:-12pk}
 
 CWD=$(pwd)
 TMP=${TMP:-/tmp}
@@ -36,8 +36,11 @@ if [ "${VANILLA}" = "" ]; then
 	ICONS_DEST=${CWD}/Commonality/icons/commonality
 	for SIZE in 16x16 22x22 48x48 64x64; do
 		find ${CWD}/Commonality/icons/commonality/${SIZE} \
-			\( 	-name 'system-log-out.png' -o -name 'system-suspend.png' -o \
-				-name 'system-shutdown.png' -o -name 'system-reboot.png' -o \
+			\( 	-name 'dialog-cancel.png' -o \
+				-name 'system-log-out.png' -o \
+				-name 'system-suspend.png' -o \
+				-name 'system-shutdown.png' -o \
+				-name 'system-reboot.png' -o \
 				-name 'system-lock-screen.png' -o \
 				-name 'system-switch-user.png' -o \
 				-name 'system-suspend-hibernate.png' \
@@ -46,7 +49,7 @@ if [ "${VANILLA}" = "" ]; then
 			-exec rm {} \;
 		for ICON in system-log-out system-suspend system-shutdown \
 			    system-reboot system-lock-screen system-switch-user \
-			    system-suspend-hibernate ; do
+			    system-suspend-hibernate dialog-cancel; do
 			cp 	${CWD}/${ICON}.svg \
 				${ICONS_DEST}/${SIZE}/actions/${ICON}.svg 
 		done
